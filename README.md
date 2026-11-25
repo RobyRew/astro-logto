@@ -9,6 +9,7 @@ bearer-token checks for an API resource.
 |---|---|---|
 | `@robyrew/astro-logto` | Server-side sessions: sign-in, callback, sign-out, `getUser` | yes |
 | `@robyrew/astro-logto/sqlite` | `sqliteSessionStore` (better-sqlite3 or `node:sqlite`), `memorySessionStore` | no |
+| `@robyrew/astro-logto/postgres` | `postgresSessionStore` (`pg` Pool or Client, PGlite, any client with `query(text, values)`) | no |
 | `@robyrew/astro-logto/webhook` | HMAC-verified Logto webhooks | no |
 | `@robyrew/astro-logto/bearer` | Access-token validation for an API resource (JWKS) | no |
 | `@robyrew/astro-logto/handle` | The one handle rule and reserved-word list (also safe in browser code) | no |
@@ -20,7 +21,7 @@ Vite `ssr.noExternal`.
 ## Install
 
 ```
-npm i github:RobyRew/astro-logto#v0.2.0 @logto/node
+npm i github:RobyRew/astro-logto#v0.3.0 @logto/node
 ```
 
 `@logto/node` is an optional peer: only the root import uses it.
@@ -93,9 +94,50 @@ registration rejects the `profile`/`email` scopes and loops):
   or Node's `node:sqlite`. Columns: `id`, `data`, `created_at`, `expires_at`,
   `user_key`. `createTable: true` creates the table and adds `user_key` to a
   0.1.x table; without it, a table missing `user_key` is refused at startup.
+- `postgresSessionStore(client, { table?, schema?, createTable? })`, below.
 - `memorySessionStore()` is for tests.
 - Anything implementing `SessionStore` (`load`/`save`/`drop`/`dropUser`/`prune`)
-  works, for example a Postgres table.
+  can be passed as `store`.
+
+#### PostgreSQL
+
+```ts
+import pg from 'pg';
+import { postgresSessionStore } from '@robyrew/astro-logto/postgres';
+
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const store = postgresSessionStore(pool, { schema: 'app' }); // table defaults to logto_sessions
+```
+
+`client` is anything with `query(text, values)` resolving to `{ rows }`: the
+`pg` package's `Pool` or `Client`, or a PGlite instance. No driver is a
+dependency of this package.
+
+The app's migrations own the table. Without `createTable` the store issues no
+DDL at all; this is the statement to put in a migration (with the table, and the
+schema prefix when there is one, renamed to match the options):
+
+```sql
+CREATE TABLE logto_sessions (
+  id         TEXT PRIMARY KEY,
+  data       TEXT NOT NULL,
+  created_at BIGINT NOT NULL,
+  expires_at BIGINT NOT NULL,
+  user_key   TEXT
+);
+CREATE INDEX logto_sessions_user_key ON logto_sessions (user_key);
+CREATE INDEX logto_sessions_expires_at ON logto_sessions (expires_at);
+```
+
+| | |
+|---|---|
+| Columns | `data` is the sealed blob; `created_at` and `expires_at` are milliseconds since the epoch; `user_key` is null while sign-in is in progress. |
+| `load` | Returns null for an unknown row, an expired one, and one whose expiry or blob the client did not return as a number and a string. |
+| `createTable: true` | Runs the statement above with `IF NOT EXISTS` once, before the store's first query; concurrent first calls wait on the same attempt, and a failed attempt is retried on the next call. It never creates the schema. |
+| Identifiers | `table` and `schema` must match `^[A-Za-z_][A-Za-z0-9_]*$` and are double-quoted, so they are case-sensitive (`Sessions` is not `sessions`). Every value is a bound parameter. |
+| `save` | One `INSERT … ON CONFLICT (id) DO UPDATE`; `created_at` keeps the value of the first save. |
+| Missing table | When the driver reports SQLSTATE `42P01`, the store rejects with its own error, which names the table; the driver's error is its `cause`. |
+| Sharing | Several stores, or several app instances, may use one table. |
 
 ## Webhooks
 

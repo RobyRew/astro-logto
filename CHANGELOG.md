@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0 — 2026-11-25
+
+Stores
+- New entry point `./postgres`: `postgresSessionStore(client, { table?, schema?,
+  createTable? })` keeps sessions in a PostgreSQL table (`id`, `data`,
+  `created_at`, `expires_at` in milliseconds, `user_key`; indexes on `user_key`
+  and `expires_at`). `client` is a structural type with `query(text, values)`,
+  which the `pg` package's `Pool` and `Client` and PGlite fit; no driver is a
+  dependency.
+- Without `createTable` the store issues no DDL and the app's migrations own the
+  table; the README gives the `CREATE TABLE` statement. With it, the table and
+  indexes are created once, before the first query.
+- Identifiers are validated and double-quoted; values are bound parameters.
+- `load` returns null for a row whose expiry or blob the client did not return
+  as a number and a string.
+
+Development
+- `@electric-sql/pglite` is a development dependency; the PostgreSQL store's tests
+  run against it.
+
 ## 0.2.0 — 2026-11-17
 
 Sessions

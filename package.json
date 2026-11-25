@@ -1,6 +1,6 @@
 {
   "name": "@robyrew/astro-logto",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Logto for RobyRew server apps: Traditional Web sessions, webhooks, API bearer tokens and the shared @handle rule",
   "license": "Apache-2.0",
   "type": "module",
@@ -22,6 +22,10 @@
     "./sqlite": {
       "types": "./dist/sqlite-store.d.ts",
       "default": "./dist/sqlite-store.js"
+    },
+    "./postgres": {
+      "types": "./dist/postgres-store.d.ts",
+      "default": "./dist/postgres-store.js"
     },
     "./webhook": {
       "types": "./dist/webhook.d.ts",
@@ -59,6 +63,7 @@
     }
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.0",
     "@logto/node": "^4.0.2",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.6",
