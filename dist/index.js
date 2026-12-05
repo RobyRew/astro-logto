@@ -245,7 +245,7 @@ export function createLogtoAuth(opts) {
                     return null;
                 }
                 const user = await opts.resolveUser(claims);
-                return { user, claims, sub: claims.sub };
+                return { user, claims, sub: claims.sub, signedInAt: record.createdAt };
             });
         }
         catch (err) {

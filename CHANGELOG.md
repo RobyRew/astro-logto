@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1 — 2026-12-05
+
+Sessions
+- `getSession` also returns `signedInAt`: the moment, in milliseconds, of the
+  callback that made the session. A refresh grant does not move it. An app
+  that keeps a fact about the account with its time (a second factor enrolled,
+  a role granted) compares the two.
+
 ## 0.3.0 — 2026-11-25
 
 Stores

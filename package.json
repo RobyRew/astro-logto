@@ -1,6 +1,6 @@
 {
   "name": "@robyrew/astro-logto",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Logto for RobyRew server apps: Traditional Web sessions, webhooks, API bearer tokens and the shared @handle rule",
   "license": "Apache-2.0",
   "type": "module",

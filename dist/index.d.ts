@@ -78,6 +78,11 @@ export interface LogtoSession<User> {
     user: User;
     claims: LogtoClaims;
     sub: string;
+    /**
+     * When the callback made this session, in milliseconds. A refresh does not move it: an app compares it
+     * with something that happened to the account since (a second factor enrolled or removed, a role given).
+     */
+    signedInAt: number;
 }
 /** Only same-site paths; blocks open redirects through ?returnTo=//evil.example. */
 export declare function sanitizeReturnTo(raw: string | null | undefined): string;

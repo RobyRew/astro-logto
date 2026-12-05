@@ -95,6 +95,11 @@ export interface LogtoSession<User> {
   user: User
   claims: LogtoClaims
   sub: string
+  /**
+   * When the callback made this session, in milliseconds. A refresh does not move it: an app compares it
+   * with something that happened to the account since (a second factor enrolled or removed, a role given).
+   */
+  signedInAt: number
 }
 
 /** What is sealed into one session row. `logto` is the SDK's own storage (tokens, PKCE state). */
@@ -342,7 +347,7 @@ export function createLogtoAuth<User>(opts: LogtoAuthOptions<User>) {
           return null
         }
         const user = await opts.resolveUser(claims)
-        return { user, claims, sub: claims.sub }
+        return { user, claims, sub: claims.sub, signedInAt: record.createdAt }
       })
     } catch (err) {
       log.error('[auth] getSession failed:', message(err))

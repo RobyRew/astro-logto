@@ -140,8 +140,15 @@ describe('callback and sessions', () => {
     expect(cb.location).toBe('/settings')
     expect(jar['__Host-cg_sid']!.value).not.toBe(preLogin)
     expect(jar['__Host-cg_sid_rt']!.options).toMatchObject({ maxAge: 0, secure: true })
+    const afterCallback = Date.now()
+    // A read some milliseconds later must still give the callback's moment.
+    await new Promise((resolve) => setTimeout(resolve, 10))
     const session = await auth.getSession(request(jar))
     expect(session?.user).toEqual({ id: 'alice00000001', username: 'alice', roles: ['moderator'] })
+    // The moment of the callback that made the session, not of this read.
+    expect(session?.signedInAt).toBeGreaterThan(afterCallback - 10_000)
+    expect(session?.signedInAt).toBeLessThanOrEqual(afterCallback)
+    expect((await auth.getSession(request(jar)))?.signedInAt).toBe(session?.signedInAt)
     expect(session?.claims.picture).toBe('https://id.example.test/avatars/a.webp')
     // One authenticated row, sealed: no token or claim in clear.
     expect(store.size()).toBe(1)

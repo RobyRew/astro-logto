@@ -21,7 +21,7 @@ Vite `ssr.noExternal`.
 ## Install
 
 ```
-npm i github:RobyRew/astro-logto#v0.3.0 @logto/node
+npm i github:RobyRew/astro-logto#v0.3.1 @logto/node
 ```
 
 `@logto/node` is an optional peer: only the root import uses it.
@@ -52,7 +52,7 @@ export const GET: APIRoute = (ctx) => auth.callback(ctx); // /api/auth/callback
 export const ALL: APIRoute = (ctx) => auth.signOut(ctx);  // /api/auth/sign-out — POST only
 
 const user = await auth.getUser(request);       // null when signed out; never throws
-const session = await auth.getSession(request); // { user, claims, sub } | null
+const session = await auth.getSession(request); // { user, claims, sub, signedInAt } | null
 const token = await auth.getAccessToken(request, 'https://api.app.example'); // for an API resource
 await auth.revokeUser(sub);                      // drop every session of one user
 ```
